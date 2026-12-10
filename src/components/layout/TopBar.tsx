@@ -80,28 +80,28 @@ function hrefFor(item: TopBarItem): string | null {
 
 function ItemIcon({ item }: { item: TopBarItem }) {
   const type = kindOf(item);
-  if (type === "PHONE") return <Phone aria-hidden="true" size={14} className="text-navy" />;
+  if (type === "PHONE") return <Phone aria-hidden="true" size={14} className="text-gold" />;
   if (type === "WHATSAPP")
     return (
-      <span className="text-navy">
+      <span className="text-gold">
         <WhatsappIcon size={14} />
       </span>
     );
-  if (type === "EMAIL") return <Mail aria-hidden="true" size={14} className="text-navy" />;
+  if (type === "EMAIL") return <Mail aria-hidden="true" size={14} className="text-gold" />;
   if (type === "TRIPADVISOR")
     return (
-      <span className="text-navy">
+      <span className="text-gold">
         <TripadvisorIcon size={16} />
       </span>
     );
   if (type === "VIATOR")
     return (
-      <span className="text-navy">
+      <span className="text-gold">
         <ViatorIcon size={13} />
       </span>
     );
-  if (isIconName(item.icon)) return <Icon name={item.icon} size={14} className="text-navy" />;
-  if (item.type === "LINK") return <ArrowUpRight aria-hidden="true" size={14} className="text-navy" />;
+  if (isIconName(item.icon)) return <Icon name={item.icon} size={14} className="text-gold" />;
+  if (item.type === "LINK") return <ArrowUpRight aria-hidden="true" size={14} className="text-gold" />;
   return null;
 }
 
@@ -124,7 +124,7 @@ function TopBarEntry({ item }: { item: TopBarItem }) {
       <span className={type === "EMAIL" ? "max-sm:sr-only" : undefined}>{looksLikePhone(item.label) ? displayPhone(item.label) : item.label}</span>
     </>
   );
-  const cls = `${visibility} ${noTranslate ? "notranslate " : ""}min-h-9 items-center gap-2 whitespace-nowrap underline-offset-4 hover:underline`;
+  const cls = `${visibility} ${noTranslate ? "notranslate " : ""}min-h-8 items-center gap-2 whitespace-nowrap underline-offset-4 transition-colors hover:text-gold-300 hover:underline`;
   if (!href) {
     return (
       <span className={cls} translate={noTranslate ? "no" : undefined}>
@@ -147,7 +147,7 @@ function TopBarEntry({ item }: { item: TopBarItem }) {
   );
 }
 
-/** Items by position. Collapses away once the page scrolls, like the bar it replaces. */
+/** Items by position, on a slim deep-burgundy strip. Collapses away once the page scrolls. */
 export function TopBar({ items, collapsed }: { items: TopBarItem[]; collapsed: boolean }) {
   const left = items.filter((i) => i.position === "LEFT");
   const center = items.filter((i) => i.position === "CENTER");
@@ -155,12 +155,12 @@ export function TopBar({ items, collapsed }: { items: TopBarItem[]; collapsed: b
   const mobileCount = items.filter((i) => i.showOnMobile).length;
   return (
     <div
-      className={`site-topbar relative z-10 bg-gold transition-[max-height,opacity] duration-300 ${mobileCount === 0 ? "hidden lg:block" : ""} ${
-        collapsed ? "pointer-events-none max-h-0 overflow-hidden opacity-0" : "max-h-10 overflow-visible opacity-100"
+      className={`site-topbar relative z-10 border-b border-gold/20 bg-burgundy-900 transition-[max-height,opacity] duration-300 ${mobileCount === 0 ? "hidden lg:block" : ""} ${
+        collapsed ? "pointer-events-none max-h-0 overflow-hidden opacity-0" : "max-h-9 overflow-visible opacity-100"
       }`}
     >
       <div
-        className={`mx-auto h-9 max-w-site items-center gap-4 px-4 text-xs font-medium text-navy sm:px-6 lg:h-10 lg:px-10 lg:text-[0.8125rem] ${
+        className={`mx-auto h-8 max-w-site items-center gap-4 px-4 text-xs text-sand/90 sm:px-6 lg:h-9 lg:px-10 lg:text-[0.8125rem] ${
           center.length ? "grid grid-cols-[1fr_auto_1fr]" : "flex justify-between"
         }`}
       >

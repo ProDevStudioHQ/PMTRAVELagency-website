@@ -14,6 +14,7 @@ import {
 } from "@/components/Icon";
 import { Logo } from "@/components/layout/Logo";
 import { NavAnchor } from "@/components/layout/NavAnchor";
+import { Eyebrow } from "@/components/motifs";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { NEWSLETTER_FIELDS } from "@/components/forms/configs";
 import { COMPANY, CREDENTIALS, RFQ_HREF } from "@/lib/company";
@@ -28,8 +29,8 @@ const usable = (links: CmsLink[]) =>
     return href ? [{ href, label: upgradeLabel(l.label), newTab: l.openInNewTab }] : [];
   });
 
-/** Footer link: terracotta on hover with an underline that draws in (globals.css .u-link). */
-const linkClass = "u-link transition-colors hover:text-terracotta-300";
+/** Footer link: light gold on hover with an underline that draws in (globals.css .u-link). */
+const linkClass = "u-link transition-colors hover:text-gold-300";
 
 function LinkList({ links }: { links: CmsLink[] }) {
   return (
@@ -70,16 +71,17 @@ function Column({ title, links }: { title: string; links: CmsLink[] }) {
   );
 }
 
-const SOCIAL: Record<SocialLink["platform"], { name: string; icon: ReactNode; className: string }> = {
-  INSTAGRAM: { name: "Instagram", icon: <InstagramIcon size={22} />, className: "bg-instagram" },
-  LINKEDIN: { name: "LinkedIn", icon: <LinkedinIcon size={20} />, className: "bg-linkedin" },
-  FACEBOOK: { name: "Facebook", icon: <FacebookIcon size={20} />, className: "bg-majorelle" },
-  YOUTUBE: { name: "YouTube", icon: <YoutubeIcon size={22} />, className: "bg-terracotta" },
-  TIKTOK: { name: "TikTok", icon: <TiktokIcon size={20} />, className: "bg-ink" },
-  PINTEREST: { name: "Pinterest", icon: <PinterestIcon size={20} />, className: "bg-terracotta-700" },
-  X: { name: "X", icon: <XIcon size={18} />, className: "bg-ink" },
-  TRIPADVISOR: { name: "Tripadvisor", icon: <TripadvisorIcon size={22} />, className: "bg-[#00875a]" },
-  VIATOR: { name: "Viator", icon: <ViatorIcon size={18} />, className: "bg-[#186b6d]" },
+/** Social icons: one quiet style (gold hairline ring, sand glyph; gold fill on hover) instead of brand colours. */
+const SOCIAL: Record<SocialLink["platform"], { name: string; icon: ReactNode }> = {
+  INSTAGRAM: { name: "Instagram", icon: <InstagramIcon size={20} /> },
+  LINKEDIN: { name: "LinkedIn", icon: <LinkedinIcon size={18} /> },
+  FACEBOOK: { name: "Facebook", icon: <FacebookIcon size={18} /> },
+  YOUTUBE: { name: "YouTube", icon: <YoutubeIcon size={20} /> },
+  TIKTOK: { name: "TikTok", icon: <TiktokIcon size={18} /> },
+  PINTEREST: { name: "Pinterest", icon: <PinterestIcon size={18} /> },
+  X: { name: "X", icon: <XIcon size={16} /> },
+  TRIPADVISOR: { name: "Tripadvisor", icon: <TripadvisorIcon size={20} /> },
+  VIATOR: { name: "Viator", icon: <ViatorIcon size={16} /> },
 };
 
 /** The CRM's copyright line, always with the current year and without the group name (shown next to it). */
@@ -118,14 +120,14 @@ export function SiteFooter({ site }: { site: SitePayload }) {
   const exploreCols = footer.columns.filter((c) => !mainCols.includes(c));
 
   return (
-    <footer className="site-footer on-dark surface-deep zellige-bg border-t border-gold/20 bg-midnight text-sand">
+    <footer className="site-footer on-dark surface-deep zellige-bg border-t border-gold/30 bg-burgundy-900 text-sand">
       {/* CTA band above the columns; hidden when the page already ends with its own .cta-band (globals.css). */}
       <div className="site-cta border-b border-sand/10">
         <Container className="grid gap-8 py-14 lg:grid-cols-12 lg:items-center lg:py-16">
           <div className="lg:col-span-7">
-            <p className="eyebrow eyebrow-on-dark">Work with us</p>
-            <h2 className="mt-4 font-display text-[clamp(2rem,4vw,3.25rem)] leading-[1.08] font-medium text-sand">
-              Planning a group to Morocco? <span className="text-terracotta-300 italic">Get a costed proposal in 24h.</span>
+            <Eyebrow onDark>Work with us</Eyebrow>
+            <h2 className="t-h2 mt-5 text-sand">
+              Planning a group to Morocco? <em className="hl">Get a costed proposal in 24h.</em>
             </h2>
           </div>
           <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
@@ -153,7 +155,7 @@ export function SiteFooter({ site }: { site: SitePayload }) {
                     href={s.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`grid size-11 place-items-center rounded-full text-white shadow-raised transition-transform hover:-translate-y-0.5 motion-reduce:transition-none ${SOCIAL[s.platform].className}`}
+                    className="grid size-11 place-items-center rounded-full border border-gold/50 text-sand transition-[transform,background-color,color,border-color] duration-200 hover:-translate-y-0.5 hover:border-gold hover:bg-gold hover:text-burgundy-900 motion-reduce:transition-none"
                   >
                     {SOCIAL[s.platform].icon}
                     <span className="sr-only">{SOCIAL[s.platform].name}</span>
@@ -240,7 +242,7 @@ export function SiteFooter({ site }: { site: SitePayload }) {
 
       {footer.newsletter.enabled ? (
         <Container className="pb-12">
-          <div className="grid gap-6 rounded-card border border-sand/10 bg-midnight-2 p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
+          <div className="relative grid gap-6 rounded-card border border-gold/25 bg-white/[0.04] p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-5">
               <h2 className="font-display text-2xl text-sand">Trade newsletter</h2>
               {footer.newsletter.text ? <p className="mt-2 text-sm text-sand/70">{footer.newsletter.text}</p> : null}
@@ -294,7 +296,7 @@ export function FloatingWhatsApp({ href }: { href: string }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="wa-fab group fixed right-4 bottom-4 z-40 grid size-14 place-items-center rounded-full bg-whatsapp text-white shadow-overlay transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold motion-reduce:transition-none sm:right-6 sm:bottom-6"
+      className="wa-fab wa-brand group fixed right-4 bottom-4 z-40 grid size-14 place-items-center rounded-full bg-burgundy text-white shadow-overlay ring-1 ring-gold/70 ring-offset-2 ring-offset-sand transition-[transform,background-color] hover:scale-105 hover:bg-burgundy-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700 motion-reduce:transition-none sm:right-6 sm:bottom-6"
     >
       <WhatsappIcon size={28} />
       {/* Tooltip on hover / keyboard focus (desktop); screen readers get the same words below. */}

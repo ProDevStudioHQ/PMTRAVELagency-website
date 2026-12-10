@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * Client Component, because the header reacts to scroll (navy bar under a gold
- * top bar; the top bar folds away and a shadow appears after 40px; hides on scroll down, shows on scroll up), opens
+ * Client Component, because the header reacts to scroll (see-through over the
+ * hero under a slim burgundy utility bar; after 40px the utility bar folds away
+ * and the menu bar turns into a frosted ivory bar and shrinks from 76 to 64px), opens
  * dropdowns on hover/click/keyboard, marks the current page and runs the
  * full-screen mobile menu. Menus, buttons, the top bar and contact details
  * arrive as plain data props, built from the CRM's /site in the root layout.
@@ -21,6 +22,7 @@ import { PARTNER_HREF, RFQ_HREF } from "@/lib/company";
 import { en } from "@/i18n/dictionaries/en";
 import type { NavButton, NavEntry, NavLink, SiteContact } from "@/lib/site-layout";
 import { Icon, isIconName } from "@/components/Icon";
+import { Eyebrow, Star8 } from "@/components/motifs";
 import type { SitePayload } from "@/types/cms";
 
 type HeaderProps = {
@@ -28,13 +30,15 @@ type HeaderProps = {
   buttons: NavButton[];
   topBar: SitePayload["topBar"];
   contact: SiteContact;
-  /** CRM logo for dark backgrounds, if one is uploaded. */
+  /** CRM logo for dark backgrounds (over the hero), if one is uploaded. */
   logo?: SitePayload["settings"]["logo"];
+  /** CRM logo for light backgrounds (the frosted bar), if one is uploaded. */
+  logoLight?: SitePayload["settings"]["logo"];
 };
 
 /** OUTLINE buttons appear from md, PRIMARY from sm; the mobile menu always lists both. */
-export function navButtonClasses(button: NavButton, className: string) {
-  return buttonClasses(button.style === "OUTLINE" ? "secondary" : "primary", "dark", className);
+export function navButtonClasses(button: NavButton, className: string, tone: "light" | "dark" = "dark") {
+  return buttonClasses(button.style === "OUTLINE" ? "secondary" : "primary", tone, className);
 }
 
 /** Routes whose top is a light surface: the header starts solid there. */
@@ -42,20 +46,18 @@ const SOLID_ROUTES = new Set(["/partner-login", "/partner-login/reset"]);
 
 const isActive = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
 
-export function SiteHeader({ nav, buttons, topBar, contact, logo = null }: HeaderProps) {
+export function SiteHeader({ nav, buttons, topBar, contact, logo = null, logoLight = null }: HeaderProps) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
   // Past the hero (about one screen): shows the mobile "Request a proposal" bar.
   const [pastHero, setPastHero] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const lastY = useRef(0);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navRef = useRef<HTMLElement>(null);
   const baseId = useId();
 
-  // Scroll state: solid after 40px, hide on the way down, show on the way up.
+  // Scroll state: frosted and compact after 40px. The bar stays in view (sticky).
   useEffect(() => {
     let frame = 0;
     const onScroll = () => {
@@ -64,11 +66,6 @@ export function SiteHeader({ nav, buttons, topBar, contact, logo = null }: Heade
         const y = window.scrollY;
         setScrolled(y > 40);
         setPastHero(y > window.innerHeight * 0.8);
-        const delta = y - lastY.current;
-        if (y < 120) setHidden(false);
-        else if (delta > 6) setHidden(true);
-        else if (delta < -6) setHidden(false);
-        lastY.current = y;
       });
     };
     onScroll();
@@ -130,25 +127,29 @@ export function SiteHeader({ nav, buttons, topBar, contact, logo = null }: Heade
   }, []);
 
   const solid = scrolled || open !== null || SOLID_ROUTES.has(pathname);
+  const compact = scrolled;
+  // Text and button colours for the two states: sand over the photograph, ink on the frosted bar.
+  const linkIdle = solid ? "text-ink/80 hover:text-burgundy" : "text-sand/90 hover:text-white";
+  const linkActive = solid ? "text-burgundy" : "text-white";
 
   return (
     <>
       <header
-        className={`site-header fixed inset-x-0 top-0 z-50 text-sand transition-[transform,background-color,box-shadow,backdrop-filter] duration-300 ease-out motion-reduce:transition-none ${
-          hidden && !mobileOpen && open === null ? "-translate-y-full" : "translate-y-0"
-        } ${
-          // Over the hero: see-through with a soft navy fade for legibility. After 40px: navy glass with a shadow.
-          solid || mobileOpen
-            ? "bg-navy/90 shadow-[0_1px_0_rgb(201_162_75/0.35),0_12px_32px_-12px_rgb(11_20_38/0.6)] backdrop-blur-md"
-            : "bg-linear-to-b from-navy/75 via-navy/35 to-transparent"
+        className={`site-header fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,color] duration-300 ease-out motion-reduce:transition-none ${
+          // Over the hero: see-through with a soft deep-ink fade for legibility. After 40px: frosted ivory (globals.css .is-solid).
+          solid ? "is-solid text-ink" : "bg-linear-to-b from-navy/70 via-navy/30 to-transparent text-sand"
         }`}
       >
         {topBar.announcement ? <AnnouncementStrip announcement={topBar.announcement} collapsed={scrolled} /> : null}
         {topBar.enabled && topBar.items.length > 0 ? <TopBar items={topBar.items} collapsed={scrolled} /> : null}
 
-        {/* Main bar */}
-        <div className="site-header-bar mx-auto flex h-[72px] max-w-site items-center justify-between gap-6 px-4 sm:px-6 lg:px-10">
-          <Logo image={logo} />
+        {/* Main bar: 76px over the hero, 64px once scrolled. */}
+        <div
+          className={`site-header-bar mx-auto flex max-w-site items-center justify-between gap-6 px-4 transition-[height] duration-300 ease-out motion-reduce:transition-none sm:px-6 lg:px-10 ${
+            compact ? "h-16" : "h-[76px]"
+          }`}
+        >
+          <Logo image={solid ? (logoLight ?? logo) : logo} onLight={solid} />
 
           <nav ref={navRef} aria-label="Main" className="hidden xl:block">
             <ul className="flex items-center gap-0.5">
@@ -162,8 +163,8 @@ export function SiteHeader({ nav, buttons, topBar, contact, logo = null }: Heade
                         newTab={item.newTab}
                         aria-current={active ? "page" : undefined}
                         translate={item.id === "home" ? "no" : undefined}
-                        className={`${item.id === "home" ? "notranslate " : ""}relative inline-flex min-h-11 items-center whitespace-nowrap px-2.5 text-[0.9375rem] transition-colors hover:text-white ${
-                          active ? "text-white after:absolute after:inset-x-3 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-terracotta" : "text-sand/85"
+                        className={`${item.id === "home" ? "notranslate " : ""}relative inline-flex min-h-11 items-center whitespace-nowrap px-2.5 text-[0.9375rem] transition-colors ${
+                          active ? `${linkActive} after:absolute after:inset-x-3 after:bottom-1.5 after:h-px after:bg-gold` : linkIdle
                         }`}
                       >
                         {item.label}
@@ -189,11 +190,11 @@ export function SiteHeader({ nav, buttons, topBar, contact, logo = null }: Heade
                           requestAnimationFrame(() => document.getElementById(panelId)?.querySelector<HTMLAnchorElement>("a[href]")?.focus());
                         }
                       }}
-                      className={`relative inline-flex min-h-11 items-center gap-1 whitespace-nowrap px-2.5 text-[0.9375rem] transition-colors hover:text-white ${
-                        active || isOpen ? "text-white" : "text-sand/85"
-                      } ${item.emphasis ? "font-medium" : ""} ${active ? "after:absolute after:inset-x-3 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-terracotta" : ""}`}
+                      className={`relative inline-flex min-h-11 items-center gap-1 whitespace-nowrap px-2.5 text-[0.9375rem] transition-colors ${
+                        active || isOpen ? linkActive : linkIdle
+                      } ${item.emphasis ? "font-medium" : ""} ${active ? "after:absolute after:inset-x-3 after:bottom-1.5 after:h-px after:bg-gold" : ""}`}
                     >
-                      {item.emphasis ? <span aria-hidden="true" className="mr-1 size-1.5 rounded-full bg-terracotta" /> : null}
+                      {item.emphasis ? <Star8 size={9} filled className="mr-1 text-gold" /> : null}
                       {item.label}
                       <ChevronDown aria-hidden="true" size={15} className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
                     </button>
@@ -233,14 +234,14 @@ export function SiteHeader({ nav, buttons, topBar, contact, logo = null }: Heade
             {/* Visibility lives on wrappers: the button's own inline-flex would override `hidden`. */}
             {buttons.map((button) => (
               <span key={button.id} className={button.style === "OUTLINE" ? "hide-when-translated hidden md:contents" : "hidden sm:contents"}>
-                <NavAnchor href={button.href} newTab={button.newTab} className={navButtonClasses(button, "min-h-11 whitespace-nowrap px-4 text-sm")}>
+                <NavAnchor href={button.href} newTab={button.newTab} className={navButtonClasses(button, "min-h-11 whitespace-nowrap px-5 text-sm", solid ? "light" : "dark")}>
                   <span>{button.label}</span>
                 </NavAnchor>
               </span>
             ))}
             <button
               type="button"
-              className="inline-flex size-11 items-center justify-center rounded-full border border-sand/30 xl:hidden"
+              className={`inline-flex size-11 items-center justify-center rounded-full border transition-colors xl:hidden ${solid ? "border-ink/20 hover:border-burgundy" : "border-sand/40 hover:border-sand"}`}
               aria-expanded={mobileOpen}
               aria-controls="mobile-menu"
               onClick={() => setMobileOpen(true)}
@@ -252,7 +253,7 @@ export function SiteHeader({ nav, buttons, topBar, contact, logo = null }: Heade
         </div>
       </header>
 
-      <MobileMenu nav={nav} buttons={buttons} contact={contact} logo={logo} open={mobileOpen} onClose={() => setMobileOpen(false)} pathname={pathname} />
+      <MobileMenu nav={nav} buttons={buttons} contact={contact} logo={logoLight ?? logo} open={mobileOpen} onClose={() => setMobileOpen(false)} pathname={pathname} />
 
       {/* Phones and tablets: "Request a proposal" slides up once the hero is scrolled past (not on the quote page), left of the WhatsApp button. */}
       {pathname.startsWith(RFQ_HREF) ? null : (
@@ -282,13 +283,13 @@ function PanelLink({ link, pathname }: { link: NavLink; pathname: string }) {
       href={link.href}
       newTab={link.newTab}
       aria-current={current ? "page" : undefined}
-      className="group/link flex items-start gap-3 rounded-xl px-3 py-3 transition-colors duration-150 hover:bg-sand aria-[current=page]:bg-sand"
+      className="group/link flex items-start gap-3 rounded-2xl px-3 py-3 transition-colors duration-150 hover:bg-sand aria-[current=page]:bg-sand"
     >
-      <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-terracotta-600/10 text-terracotta-700 transition-colors duration-150 group-hover/link:bg-terracotta-600 group-hover/link:text-white">
+      <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full border border-gold/50 text-burgundy transition-colors duration-150 group-hover/link:border-burgundy group-hover/link:bg-burgundy group-hover/link:text-white">
         {link.icon && isIconName(link.icon) ? <Icon name={link.icon} size={18} /> : <ArrowRight aria-hidden="true" size={16} />}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5 text-[0.9375rem] font-medium transition-colors group-hover/link:text-terracotta-700 group-aria-[current=page]/link:text-terracotta-700">
+        <span className="flex items-center gap-1.5 text-[0.9375rem] font-medium transition-colors group-hover/link:text-burgundy group-aria-[current=page]/link:text-burgundy">
           {link.label}
           <ArrowRight aria-hidden="true" size={14} className="-translate-x-1 opacity-0 transition-all duration-150 group-hover/link:translate-x-0 group-hover/link:opacity-100 motion-reduce:transition-none" />
         </span>
@@ -300,7 +301,7 @@ function PanelLink({ link, pathname }: { link: NavLink; pathname: string }) {
 
 function ListPanel({ item, pathname }: { item: NavEntry; pathname: string }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-ivory p-2 text-ink shadow-xl">
+    <div className="overflow-hidden rounded-[var(--radius-card-sm)] border border-line bg-ivory p-2 text-ink shadow-overlay">
       <ul>
         {item.menu!.items.map((link) => (
           <li key={link.href}>
@@ -309,7 +310,7 @@ function ListPanel({ item, pathname }: { item: NavEntry; pathname: string }) {
         ))}
       </ul>
       {item.menu!.allLabel ? (
-        <Link href={item.href} className="group mt-1 flex items-center justify-between border-t border-line px-4 pt-3 pb-2 text-sm font-medium text-terracotta-700">
+        <Link href={item.href} className="group mt-1 flex items-center justify-between border-t border-line px-4 pt-3 pb-2 text-sm font-medium text-burgundy">
           {item.menu!.allLabel}
           <ArrowRight aria-hidden="true" size={16} className="arrow-slide" />
         </Link>
@@ -320,9 +321,9 @@ function ListPanel({ item, pathname }: { item: NavEntry; pathname: string }) {
 
 function MegaPanel({ item, pathname }: { item: NavEntry; pathname: string }) {
   return (
-    <div className="mx-auto grid max-w-[calc(var(--container-site)-5rem)] grid-cols-12 gap-6 rounded-xl border border-line bg-ivory p-6 text-ink shadow-xl">
+    <div className="mx-auto grid max-w-[calc(var(--container-site)-5rem)] grid-cols-12 gap-6 rounded-card border border-line bg-ivory p-6 text-ink shadow-overlay">
       <div className="col-span-8">
-        <p className="eyebrow px-3">For travel professionals</p>
+        <Eyebrow className="px-3">For travel professionals</Eyebrow>
         <ul className="mt-3 grid grid-cols-2 gap-1">
           {item.menu!.items.map((link) => (
             <li key={link.href}>
@@ -331,14 +332,14 @@ function MegaPanel({ item, pathname }: { item: NavEntry; pathname: string }) {
           ))}
         </ul>
         {item.menu!.allLabel ? (
-          <Link href={item.href} className="group mt-3 inline-flex items-center gap-2 px-3 text-sm font-medium text-terracotta-700">
+          <Link href={item.href} className="group mt-3 inline-flex items-center gap-2 px-3 text-sm font-medium text-burgundy">
             {item.menu!.allLabel}
             <ArrowRight aria-hidden="true" size={16} className="arrow-slide" />
           </Link>
         ) : null}
       </div>
       {/* Featured card: the site's own photograph under a navy fade, with the two trade actions. */}
-      <div className="on-dark group/feat relative col-span-4 flex min-h-80 flex-col justify-end overflow-hidden rounded-2xl bg-midnight p-6 text-sand">
+      <div className="on-dark group/feat relative col-span-4 flex min-h-80 flex-col justify-end overflow-hidden rounded-[var(--radius-card-sm)] bg-midnight p-6 text-sand">
         <div aria-hidden="true" className="mega-feature absolute inset-0 transition-transform duration-700 group-hover/feat:scale-105 motion-reduce:transition-none" />
         <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-navy via-navy/75 to-navy/10" />
         <div className="relative">

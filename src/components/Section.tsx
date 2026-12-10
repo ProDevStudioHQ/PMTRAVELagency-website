@@ -2,11 +2,12 @@ import type { ReactNode } from "react";
 import { Container } from "@/components/Container";
 import { highlight } from "@/components/moroccan";
 
-type Tone = "paper" | "paper-2" | "deep" | "sand" | "white" | "midnight";
+type Tone = "paper" | "paper-2" | "deep" | "sand" | "sand-2" | "white" | "midnight";
 
 const TONES: Record<Tone, string> = {
   paper: "bg-sand",
   sand: "bg-sand",
+  "sand-2": "bg-sand-2",
   "paper-2": "bg-ivory",
   white: "bg-ivory",
   // Dark sections carry the zellige pattern (its one pattern).
@@ -26,7 +27,7 @@ type SectionProps = {
 /** A full-bleed section on the shared rhythm (64px mobile, 120px desktop). */
 export function Section({ tone = "sand", id, className = "", containerClassName = "", children, ...rest }: SectionProps) {
   return (
-    <section id={id} className={`${TONES[tone]} ${className}`} {...rest}>
+    <section id={id} className={`relative ${TONES[tone]} ${className}`} {...rest}>
       <Container className={`section-y ${containerClassName}`}>{children}</Container>
     </section>
   );

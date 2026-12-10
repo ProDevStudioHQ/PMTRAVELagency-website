@@ -5,6 +5,40 @@ six months otherwise. Newest first.
 
 ---
 
+## D11 — Burgundy and gold "Moroccan luxury" refresh (home page and shared UI)
+
+**Date:** 2026-12-10 · **Status:** proposed (business redesign brief, Dec 2026)
+
+Supersedes the D9 palette. Tokens stay in src/styles/tokens.css; the old names
+(terracotta-*, navy, midnight, indigo, red-*, paper…) are aliases onto the new
+values so every page re-skins without a rewrite. CRM colour defaults
+(src/lib/theme.ts) follow.
+
+1. **Palette.** Burgundy #6B1E2E (buttons; hover #561724; footer and top bar
+   #3E0F1A), antique gold #C8A15A (lines, icons, ornaments, never a large
+   fill; text shade #7A5A1E on light), ivory sand #FAF5EC / #F3EADB, ink
+   #2A1F1A, muted #6B5A4E, deep ink #1A1411 for the hero overlay and dark
+   sections. Every pair is measured in tokens.css; the lowest body-text pair
+   is muted on sand-2 at 5.50:1. The focus ring is dark gold on light
+   surfaces (5.8:1) and gold on dark ones.
+2. **Top bar** is deep burgundy, not gold (the brief keeps gold off large
+   fills). The CRM can still set a gold bar (Website → Colours → Top bar);
+   a background set without a text colour now gets ink or sand automatically.
+3. **Header** is see-through over the hero and becomes a frosted ivory bar
+   that shrinks from 76 to 64px after 40px of scroll. It no longer hides on
+   scroll down. A CRM "Logo" (light) is used on the frosted bar and the
+   mobile sheet, "Logo (dark backgrounds)" over the hero.
+4. **Fraunces** loads the optical-size axis (opsz, +65KB of font). The SOFT
+   axis was measured at a further +118KB and left out.
+5. **Motifs** (components/motifs.tsx): StarDivider, ArchFrame (horseshoe arch
+   as an image mask), ZelligePattern (3–5%), CornerOrnament, Eyebrow. At most
+   one motif per section.
+6. **Home trust strip** shows a visible "[ADD REAL DATA]" for the licence
+   number and insurance until they are supplied (business request), never a
+   guessed value.
+
+---
+
 ## D10 — Header, footer, Experiences and Tours come from the PM Travel CRM
 
 **Date:** 2026-11-19 · **Status:** accepted (SOP 2 of 2, website side; contract in docs/api-contract.md)

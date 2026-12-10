@@ -20,7 +20,7 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: 1.0625rem;
-  line-height: 1.7;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -34,6 +34,8 @@ body {
     font-weight: 600;
     letter-spacing: -0.01em;
     text-wrap: balance;
+    /* Fraunces: the optical-size axis follows the font size (display cut on big titles). */
+    font-optical-sizing: auto;
   }
   p {
     text-wrap: pretty;
@@ -45,6 +47,7 @@ body {
 @layer components {
 .t-hero {
   font-family: var(--font-display);
+  font-optical-sizing: auto;
   font-size: clamp(2.75rem, 6vw, 5.75rem);
   line-height: 1.02;
   font-weight: 500;
@@ -52,6 +55,7 @@ body {
 }
 .t-h2 {
   font-family: var(--font-display);
+  font-optical-sizing: auto;
   font-size: clamp(2rem, 4vw, 3.5rem);
   line-height: 1.08;
   font-weight: 500;
@@ -70,13 +74,30 @@ body {
   font-size: 0.8rem;
   line-height: 1.4;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--color-terracotta-700);
+  color: var(--color-burgundy);
 }
 .on-dark .eyebrow,
 .eyebrow-on-dark {
-  color: var(--color-terracotta-300);
+  color: var(--color-gold-300);
+}
+/* Eyebrow framed by thin gold lines and a small 8-point star (<Eyebrow />). */
+.eyebrow-framed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.eyebrow-framed::after,
+.eyebrow-framed.eyebrow-center::before {
+  content: "";
+  width: 2rem;
+  height: 1px;
+  background: var(--color-gold);
+  opacity: 0.8;
+}
+.eyebrow-framed .eyebrow-star {
+  color: var(--color-gold);
 }
 .measure {
   max-width: 70ch;
@@ -92,20 +113,20 @@ body {
   border: 0;
 }
 
-/* Highlighted word in a title: italic terracotta serif (one per title). */
+/* Highlighted word in a title: italic serif, burgundy on light, gold on dark (one per title). */
 .hl {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 500;
-  color: var(--color-terracotta-700);
+  color: var(--color-burgundy);
 }
 .on-dark .hl,
 .surface-deep .hl {
-  color: var(--color-terracotta-300);
+  color: var(--color-gold-300);
 }
 .surface-deep .surface-light .hl,
 .on-dark .surface-light .hl {
-  color: var(--color-terracotta-700);
+  color: var(--color-burgundy);
 }
 
 }
@@ -115,9 +136,9 @@ body {
   padding-block: clamp(4rem, 9vw, 7.5rem);
 }
 
-/* ---- Focus ---- */
+/* ---- Focus: a gold ring. Dark gold on light surfaces (5.8:1 on sand), gold on dark ones (7.5:1). ---- */
 :focus-visible {
-  outline: 2px solid var(--color-terracotta-600);
+  outline: 2px solid var(--color-gold-700);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -127,7 +148,7 @@ body {
 }
 .surface-deep .surface-light :focus-visible,
 .on-dark .surface-light :focus-visible {
-  outline-color: var(--color-terracotta-600);
+  outline-color: var(--color-gold-700);
 }
 
 .skip-link {
@@ -284,7 +305,7 @@ body {
   border-radius: 999px 999px 16px 16px;
 }
 
-/* 8-point zellige star pattern in gold line work, 6% behind dark sections and the footer. */
+/* 8-point zellige star lattice in gold line work, 5% behind dark sections and the footer. */
 .zellige-bg {
   position: relative;
   isolation: isolate;
@@ -295,9 +316,22 @@ body {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.06;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96' fill='none' stroke='%23C9973A' stroke-width='1.5'%3E%3Cpath d='M28.2 28.2h39.6v39.6H28.2z'/%3E%3Cpath d='M28.2 28.2h39.6v39.6H28.2z' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='7'/%3E%3Cpath d='M0 0l20 20M96 0L76 20M0 96l20-20M96 96L76 76M48 0v8M48 88v8M0 48h8M88 48h8'/%3E%3C/svg%3E");
-  background-size: 96px 96px;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88' fill='none' stroke='%23C8A15A' stroke-width='1.2'%3E%3Cpath d='M44 18 51.5 26.5 63 25 61.5 36.5 70 44 61.5 51.5 63 63 51.5 61.5 44 70 36.5 61.5 25 63 26.5 51.5 18 44 26.5 36.5 25 25 36.5 26.5z'/%3E%3Ccircle cx='44' cy='44' r='9'/%3E%3Cpath d='M44 0v18M44 70v18M0 44h18M70 44h18M0 0l25 25M88 0 63 25M0 88l25-25M88 88 63 63'/%3E%3C/svg%3E");
+  background-size: 88px 88px;
+}
+/* <ZelligePattern />: the same tile as a layer; gold for dark sections, burgundy for light ones. */
+.zellige-layer-gold,
+.zellige-layer-burgundy {
+  background-size: 88px 88px;
+}
+.zellige-layer-gold {
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88' fill='none' stroke='%23C8A15A' stroke-width='1.2'%3E%3Cpath d='M44 18 51.5 26.5 63 25 61.5 36.5 70 44 61.5 51.5 63 63 51.5 61.5 44 70 36.5 61.5 25 63 26.5 51.5 18 44 26.5 36.5 25 25 36.5 26.5z'/%3E%3Ccircle cx='44' cy='44' r='9'/%3E%3Cpath d='M44 0v18M44 70v18M0 44h18M70 44h18M0 0l25 25M88 0 63 25M0 88l25-25M88 88 63 63'/%3E%3C/svg%3E");
+}
+.zellige-layer-burgundy {
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88' fill='none' stroke='%236B1E2E' stroke-width='1.2'%3E%3Cpath d='M44 18 51.5 26.5 63 25 61.5 36.5 70 44 61.5 51.5 63 63 51.5 61.5 44 70 36.5 61.5 25 63 26.5 51.5 18 44 26.5 36.5 25 25 36.5 26.5z'/%3E%3Ccircle cx='44' cy='44' r='9'/%3E%3Cpath d='M44 0v18M44 70v18M0 44h18M70 44h18M0 0l25 25M88 0 63 25M0 88l25-25M88 88 63 63'/%3E%3C/svg%3E");
 }
 /* Corner-only variant (B2B service cards) */
 .zellige-corner::before {
@@ -479,7 +513,7 @@ details[open] .acc-body {
   }
 }
 .aurora {
-  background: radial-gradient(circle, rgb(201 151 58 / 0.28), transparent 65%);
+  background: radial-gradient(circle, rgb(200 161 90 / 0.24), transparent 65%);
   filter: blur(20px);
   animation: aurora 16s ease-in-out infinite;
 }
@@ -541,7 +575,7 @@ details[open] .acc-body {
 @media (hover: hover) {
   .pro-tile:hover {
     transform: translateY(-4px);
-    border-color: rgb(201 151 58 / 0.55);
+    border-color: rgb(200 161 90 / 0.55);
     background-color: rgb(244 235 221 / 0.09);
   }
   .pro-card:hover {
@@ -723,37 +757,52 @@ body:has(.site-announcement) #main {
 }
 
 /*
- * Header: gold top bar over a navy menu bar (SiteHeader, TopBar). Inside the
- * gold bar, "sand" text (the language switch) turns navy; its dropdown panel
- * is a light card and keeps the real sand.
+ * Header (SiteHeader, TopBar): a slim deep-burgundy utility bar over a menu
+ * bar that is see-through over the hero and turns into a frosted ivory bar
+ * once the page scrolls (.is-solid). The language dropdown panel is a light
+ * card and keeps the real page colours even if the CRM recolours the bar.
  */
 .site-header {
   --sand-page: var(--color-sand);
-}
-.site-topbar {
-  --color-sand: var(--color-navy);
+  --gold-page: var(--color-gold);
 }
 .site-topbar .shadow-overlay {
   --color-sand: var(--sand-page);
+  --color-gold: var(--gold-page);
+}
+.site-header.is-solid {
+  background-color: color-mix(in srgb, var(--color-sand) 90%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(16px);
+  backdrop-filter: saturate(1.4) blur(16px);
+  box-shadow:
+    0 1px 0 rgb(200 161 90 / 0.35),
+    0 14px 34px -18px rgb(62 15 26 / 0.3);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header.is-solid {
+    background-color: var(--color-sand);
+  }
 }
 
 /* ---- Programme pages (2026-11-28) ---- */
 
-/* Main call to action: terracotta gradient, soft glow and a small lift on hover.
-   White text stays at 5.06:1 or more on both stops (D9). */
+/* Main call to action: solid burgundy pill, warm shadow; on hover it deepens, lifts 2px
+   and shows a thin gold halo. White text 11.35:1 (13.6:1 on hover). */
 .btn-glow {
-  background-image: linear-gradient(135deg, var(--color-terracotta-600), var(--color-terracotta-700));
-  box-shadow: 0 10px 24px -12px rgb(181 80 46 / 0.75);
+  background-color: var(--color-burgundy);
+  box-shadow: 0 12px 26px -14px rgb(62 15 26 / 0.7);
   transition:
     transform 0.3s var(--ease-premium),
-    box-shadow 0.3s var(--ease-premium);
+    box-shadow 0.3s var(--ease-premium),
+    background-color 0.3s var(--ease-premium);
 }
 @media (hover: hover) {
   .btn-glow:hover {
     transform: translateY(-2px);
+    background-color: var(--color-burgundy-700);
     box-shadow:
-      0 16px 32px -12px rgb(181 80 46 / 0.8),
-      0 0 0 4px rgb(201 151 58 / 0.25);
+      0 18px 34px -14px rgb(62 15 26 / 0.75),
+      0 0 0 3px rgb(200 161 90 / 0.35);
   }
 }
 .btn-glow:focus-visible {
@@ -772,7 +821,7 @@ body:has(.site-announcement) #main {
   bottom: 1.75rem;
   left: 1.375rem;
   width: 2px;
-  background: linear-gradient(to bottom, var(--color-gold), rgb(201 151 58 / 0.15));
+  background: linear-gradient(to bottom, var(--color-gold), rgb(200 161 90 / 0.15));
 }
 @media (min-width: 640px) {
   .day-line::before {
@@ -787,7 +836,7 @@ body:has(.site-announcement) #main {
     background-color 0.2s var(--ease-premium);
 }
 .prog-nav a:hover {
-  background-color: rgb(181 80 46 / 0.1);
+  background-color: rgb(107 30 46 / 0.08);
   color: var(--color-terracotta-700);
 }
 
@@ -830,4 +879,89 @@ body:has(.site-announcement) #main {
 /* Mobile browsers read the horizontal clip from <html>, not only <body>. */
 html {
   overflow-x: clip;
+}
+
+/* ---- Moroccan motifs, modern cut (2026-12; components/motifs.tsx) ---- */
+
+/*
+ * Horseshoe arch used as an image mask: the photograph fills the arch, no
+ * frame. The arch circle is wider than the jambs (the horseshoe), drawn in a
+ * 100x125 box and stretched to the element, so keep the frame near 4:5.
+ */
+.arch-horseshoe {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 125' preserveAspectRatio='none'%3E%3Cpath d='M9 125V71.2A47 47 0 1 1 91 71.2V125z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 125' preserveAspectRatio='none'%3E%3Cpath d='M9 125V71.2A47 47 0 1 1 91 71.2V125z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+/* Softer pointed-round arch for wide (landscape) frames. */
+.arch-soft {
+  border-radius: 50% 50% var(--radius-card-sm) var(--radius-card-sm) / 38% 38% var(--radius-card-sm) var(--radius-card-sm);
+}
+
+/* Bento grid: the first tile spans two columns and two rows from lg. */
+@media (min-width: 1024px) {
+  .bento > .bento-feature {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  .bento > .bento-wide {
+    grid-column: span 2;
+  }
+}
+
+/* Filter chips (sample programmes). */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1.125rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  background-color: var(--color-ivory);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition:
+    background-color 0.25s var(--ease-premium),
+    border-color 0.25s var(--ease-premium),
+    color 0.25s var(--ease-premium);
+}
+.chip:hover {
+  border-color: var(--color-gold);
+}
+.chip[aria-pressed="true"] {
+  background-color: var(--color-burgundy);
+  border-color: var(--color-burgundy);
+  color: #fff;
+}
+
+/* Accordion (FAQ): height animates through grid rows 0fr -> 1fr; instant for reduced motion. */
+.acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s var(--ease-premium);
+}
+.acc-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.acc-panel > div {
+  overflow: hidden;
+}
+
+/* Step numbers: burgundy disc with a gold ring set off by an ivory gap. */
+.step-num {
+  background-color: var(--color-burgundy);
+  color: #fff;
+  box-shadow:
+    0 0 0 4px var(--step-gap, var(--color-sand)),
+    0 0 0 5px var(--color-gold);
+}
+
+/* Floating WhatsApp: burgundy with a gold hairline. */
+.wa-fab.wa-brand::after {
+  border-color: var(--color-gold);
 }

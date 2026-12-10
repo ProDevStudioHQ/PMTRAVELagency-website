@@ -3,10 +3,11 @@ import type { ComponentProps, ReactNode } from "react";
 import { ArrowRight, Loader2 } from "lucide-react";
 
 /**
- * One button system for the whole site (2026-11-28 B2B redesign).
+ * One button system for the whole site (2026-12 "Moroccan luxury" redesign).
+ * Every button is a fully rounded pill.
  *
- *   primary   terracotta fill: the main conversion ("Request a B2B Proposal")
- *   secondary navy outline that fills navy on hover
+ *   primary   solid burgundy: the main conversion ("Request a B2B Proposal")
+ *   secondary burgundy outline that fills burgundy on hover (sand outline on dark)
  *   whatsapp  zellige green fill (white on #1E6B52 is 6.5:1; WhatsApp's own
  *             #25D366 fails AA with white text)
  *   ghost     text link with an arrow
@@ -30,21 +31,21 @@ const sizes: Record<Size, string> = {
 };
 
 const variants: Record<Variant, Record<Tone, string>> = {
-  // white on terracotta-600 5.10:1, on terracotta-700 6.89:1 (btn-glow gradient, globals.css)
+  // white on burgundy 11.35:1, on burgundy-700 13.6:1 (btn-glow, globals.css)
   primary: {
-    light: "btn-glow shine text-white focus-visible:outline-terracotta-600",
-    dark: "btn-glow shine text-white focus-visible:outline-gold",
+    light: "btn-glow shine text-white focus-visible:outline-gold-700",
+    dark: "btn-glow shine text-white ring-1 ring-gold/55 focus-visible:outline-gold",
   },
   secondary: {
-    light: "border border-midnight/30 text-midnight hover:border-midnight hover:bg-midnight hover:text-sand hover:shadow-raised focus-visible:outline-terracotta-600",
-    dark: "border border-sand/55 text-sand hover:bg-sand hover:text-midnight hover:shadow-raised focus-visible:outline-gold",
+    light: "border border-burgundy/35 text-burgundy hover:border-burgundy hover:bg-burgundy hover:text-white hover:shadow-raised focus-visible:outline-gold-700",
+    dark: "border border-sand/60 bg-white/5 text-sand backdrop-blur-sm hover:border-sand hover:bg-sand hover:text-burgundy hover:shadow-raised focus-visible:outline-gold",
   },
   ghost: {
-    light: "!px-1 text-terracotta-700 underline-offset-4 hover:underline motion-safe:hover:translate-y-0 focus-visible:outline-terracotta-600",
+    light: "!px-1 text-burgundy underline-offset-4 hover:underline motion-safe:hover:translate-y-0 focus-visible:outline-gold-700",
     dark: "!px-1 text-sand underline-offset-4 hover:underline motion-safe:hover:translate-y-0 focus-visible:outline-gold",
   },
   whatsapp: {
-    light: "bg-zellige text-white shadow-raised hover:bg-zellige-700 hover:shadow-lift focus-visible:outline-zellige",
+    light: "bg-zellige text-white shadow-raised hover:bg-zellige-700 hover:shadow-lift focus-visible:outline-gold-700",
     dark: "bg-zellige text-white hover:bg-zellige-700 hover:shadow-lift focus-visible:outline-gold",
   },
 };

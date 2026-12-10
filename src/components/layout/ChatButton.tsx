@@ -47,7 +47,7 @@ export function ChatButton({ email, whatsappHref }: { email: string; whatsappHre
           aria-label="Chat with our B2B team"
           className="fixed right-4 bottom-[9.5rem] z-50 flex max-h-[calc(100dvh-11rem)] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-ivory text-ink shadow-overlay sm:right-6 sm:bottom-[10.5rem]"
         >
-          <div className="flex items-start justify-between gap-3 bg-midnight px-5 py-4 text-sand">
+          <div className="flex items-start justify-between gap-3 border-b border-gold/30 bg-burgundy-900 px-5 py-4 text-sand">
             <div className="min-w-0">
               <p className="font-medium">Chat with our B2B team</p>
               <p className="notranslate truncate text-sm text-sand/75" translate="no">
@@ -92,7 +92,7 @@ export function ChatButton({ email, whatsappHref }: { email: string; whatsappHre
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={() => setOpen((v) => !v)}
-        className="fixed right-4 bottom-[5.5rem] z-40 grid size-14 place-items-center rounded-full bg-terracotta text-white shadow-overlay transition-transform hover:scale-105 sm:right-6 sm:bottom-[6.5rem]"
+        className="fixed right-4 bottom-[5.5rem] z-40 grid size-14 place-items-center rounded-full border border-gold/70 bg-ivory text-burgundy shadow-overlay transition-[transform,background-color,color] hover:scale-105 hover:bg-burgundy hover:text-white motion-reduce:transition-none sm:right-6 sm:bottom-[6.5rem]"
       >
         {open ? <X aria-hidden="true" size={26} /> : <MessageCircle aria-hidden="true" size={26} />}
         <span className="sr-only">{open ? "Close chat" : "Chat with our B2B team"}</span>

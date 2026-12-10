@@ -111,7 +111,7 @@ export function Flag({ code, className = "" }: { code: TranslateLang; className?
   );
 }
 
-export function LanguageDropdown({ className = "", align = "right", up = false }: { className?: string; align?: "left" | "right"; up?: boolean }) {
+export function LanguageDropdown({ className = "", align = "right", up = false, onLight = false }: { className?: string; align?: "left" | "right"; up?: boolean; /** On a light surface (the mobile menu sheet). */ onLight?: boolean }) {
   const current = useSyncExternalStore(noop, readTranslateLang, () => "en" as TranslateLang);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -147,7 +147,7 @@ export function LanguageDropdown({ className = "", align = "right", up = false }
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex min-h-8 items-center gap-2 rounded-full border border-sand/25 px-3 py-1 text-xs font-medium text-sand transition-colors hover:border-gold"
+        className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 font-medium transition-colors hover:border-gold ${onLight ? "min-h-11 border-ink/20 text-sm text-ink" : "min-h-7 border-sand/25 text-xs text-sand"}`}
       >
         <Flag code={active.code} />
         {active.label}

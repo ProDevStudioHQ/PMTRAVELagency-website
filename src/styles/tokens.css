@@ -1,66 +1,83 @@
 /*
-  PM Travel Agency design tokens: B2B DMC system (2026-11).
+  PM Travel Agency design tokens: "Modern Moroccan luxury" (2026-12).
   This file is the ONLY place a colour hex, font stack, radius or shadow is
   defined. Components use the Tailwind utilities these generate
-  (bg-navy, text-gold, rounded-card, shadow-raised ...).
+  (bg-burgundy, text-gold, rounded-card, shadow-raised ...).
 
-  Palette: navy #0B1426 / #14213D, gold #C9A24B, terracotta #D9683A, sand #F7F4EE.
+  Palette: burgundy #6B1E2E (primary) / #561724 (hover) / #3E0F1A (footer),
+  antique gold #C8A15A (lines, icons, ornaments: never a large fill),
+  ivory sand #FAF5EC / #F3EADB, warm ink #2A1F1A, deep ink #1A1411 (hero
+  overlay, dark sections).
 
   Measured contrast (WCAG 2.x, 4.5:1 minimum for body text):
-    ink on sand 15.74 · muted on sand 6.72 · muted on white 7.38
-    sand on navy 16.75 · sand on midnight 14.55
-    gold on navy 7.66 · gold on midnight 6.66 · gold on midnight-2 5.75
-    navy on gold 7.66 (gold buttons use navy text)
-    white on terracotta-600 5.10 · white on terracotta-700 6.89
-    terracotta-700 on sand 6.27 · gold-700 on sand 5.67
-    terracotta on navy 5.25 · terracotta-300 on navy 8.05
-  Brand terracotta #D9683A with white text is only 3.50, so it is used for
-  icons, rules and text on dark surfaces; filled buttons use terracotta-600.
+    white on burgundy 11.35 · white on burgundy-700 13.60
+    burgundy on sand 10.45 · on sand-2 9.51 · on ivory 11.16
+    ink on sand 14.77 · ink on sand-2 13.44
+    muted on sand 6.05 · on sand-2 5.50 · on ivory 6.46
+    gold-700 on sand 5.84 · on sand-2 5.32 · on ivory 6.24
+    gold on deep ink 7.55 · on midnight 7.01 · on burgundy-900 6.76
+    sand on deep ink 16.78 · on burgundy-900 15.01 (sand/65 still 6.95)
+    burgundy-300 on deep ink 10.04 · on burgundy-900 8.98
+    ink on gold 6.65 · white on burgundy-500 8.70
   Gold is decoration on light surfaces; gold-700 is its text shade there.
+
+  The earlier names (terracotta-*, navy, midnight, indigo, red-*, paper…) are
+  aliases onto this palette so every page re-skins without a rewrite.
 */
 @theme {
   --color-red-*: initial;
 
   /* ---- Brand ---- */
-  --color-navy: #0b1426; /* deepest surface: hero overlay, header on scroll, login panel */
-  --color-midnight: #14213d; /* dark sections, footer */
-  --color-midnight-2: #1c2c4f; /* cards on dark sections */
-  --color-indigo: #14213d;
-  --color-indigo-2: #1c2c4f;
-  --color-gold: #c9a24b; /* accents, gold buttons (navy text) */
-  --color-gold-700: #7a5c1c; /* gold-family text on light surfaces */
-  --color-terracotta: #d9683a; /* brand accent: icons, rules, highlights on dark */
-  --color-terracotta-600: #b4502a; /* filled CTAs (white text 5.10) */
-  --color-terracotta-700: #96401f; /* hover, and terracotta text on light surfaces */
-  --color-terracotta-300: #e59a72; /* terracotta text on navy */
-  --color-sand: #f7f4ee; /* page background */
-  --color-sand-2: #efe9de;
-  --color-ivory: #ffffff; /* cards */
+  --color-burgundy: #6b1e2e; /* filled CTAs, key text accents on light */
+  --color-burgundy-500: #8a2638; /* lighter brand accent (fills with white text, dots) */
+  --color-burgundy-700: #561724; /* hover */
+  --color-burgundy-900: #3e0f1a; /* footer, top bar */
+  --color-burgundy-300: #e7b3bc; /* burgundy-family text on dark surfaces */
+
+  --color-gold: #c8a15a; /* lines, icons, ornaments, small highlights */
+  --color-gold-700: #7a5a1e; /* gold-family text on light surfaces */
+  --color-gold-300: #e2c58b; /* gold text on dark, highlighted word on photos */
+
+  --color-navy: #1a1411; /* deep ink: hero overlay, deepest surfaces */
+  --color-midnight: #231b17; /* dark sections */
+  --color-midnight-2: #2f2520; /* cards on dark sections */
+  --color-indigo: #231b17;
+  --color-indigo-2: #2f2520;
+
+  /* Former terracotta accents, now the burgundy family. */
+  --color-terracotta: #8a2638;
+  --color-terracotta-600: #6b1e2e;
+  --color-terracotta-700: #561724;
+  --color-terracotta-300: #e7b3bc;
+
+  --color-sand: #faf5ec; /* page background (and light text on dark) */
+  --color-sand-2: #f3eadb; /* alternating sections */
+  --color-ivory: #fffdf8; /* cards */
   --color-white: #ffffff;
-  --color-ink: #1e1a17;
-  --color-muted: #5e544b;
-  --color-line: #e7dfd1; /* borders */
-  --color-clay: #e7dfd1;
+  --color-ink: #2a1f1a;
+  --color-muted: #6b5a4e;
+  --color-line: #e8dcc8; /* borders */
+  --color-clay: #e8dcc8;
   --color-majorelle: #1f4fa8;
   --color-zellige: #1e6b52; /* B2B badges, WhatsApp */
-  --color-zellige-700: #17573f; /* WhatsApp button hover (white 8.3:1) */
+  --color-zellige-700: #17573f;
   --color-whatsapp: #1e6b52;
   --color-linkedin: #0a66c2;
   --color-gastronomy: #c8742b;
   --color-gastronomy-700: #9a5a1c;
 
   /* ---- Earlier names, mapped onto this palette so every page re-skins ---- */
-  --color-red-900: #14213d;
-  --color-red-600: #b4502a;
-  --color-red-050: #f7f4ee;
-  --color-ink-900: #1e1a17;
-  --color-ink-500: #5e544b;
-  --color-paper: #f7f4ee;
-  --color-paper-2: #ffffff;
-  --color-rule: #e7dfd1;
+  --color-red-900: #231b17;
+  --color-red-600: #6b1e2e;
+  --color-red-050: #faf5ec;
+  --color-ink-900: #2a1f1a;
+  --color-ink-500: #6b5a4e;
+  --color-paper: #faf5ec;
+  --color-paper-2: #fffdf8;
+  --color-rule: #e8dcc8;
 
   --color-status-verified: #1e6b52;
-  --color-status-progress: #7a5c1c;
+  --color-status-progress: #7a5a1e;
 
   /* ---- Fonts: Fraunces for headings, Inter for text (self-hosted by next/font in app/layout.tsx) ---- */
   --font-display: var(--font-fraunces), ui-serif, Georgia, "Times New Roman", serif;
@@ -73,9 +90,9 @@
   --text-sm: 0.9375rem;
   --text-sm--line-height: 1.6;
   --text-base: 1.0625rem;
-  --text-base--line-height: 1.7;
+  --text-base--line-height: 1.65;
   --text-lg: 1.25rem;
-  --text-lg--line-height: 1.5;
+  --text-lg--line-height: 1.55;
   --text-xl: 1.75rem;
   --text-xl--line-height: 1.2;
   --text-2xl: 2.375rem;
@@ -85,16 +102,18 @@
   --text-4xl: 4.75rem;
   --text-4xl--line-height: 1.02;
 
-  /* ---- Shape ---- */
-  --radius-control: 12px;
-  --radius-card: 20px;
+  /* ---- Shape: generous cards, pill buttons ---- */
+  --radius-control: 14px;
+  --radius-card: 22px;
+  --radius-card-lg: 28px;
+  --radius-card-sm: 16px;
 
-  /* ---- Soft shadows (navy-tinted) ---- */
-  --shadow-raised: 0 1px 2px rgb(11 20 38 / 0.04), 0 8px 24px -8px rgb(11 20 38 / 0.12);
-  --shadow-overlay: 0 8px 24px rgb(11 20 38 / 0.08), 0 24px 60px rgb(11 20 38 / 0.14);
-  --shadow-lift: 0 20px 44px -14px rgb(11 20 38 / 0.22);
-  --shadow-warm: 0 20px 44px -14px rgb(11 20 38 / 0.22);
-  --shadow-glass: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 12px 32px -12px rgb(0 0 0 / 0.45);
+  /* ---- Soft shadows, warm-tinted (burgundy/ink), never neutral grey ---- */
+  --shadow-raised: 0 1px 2px rgb(62 15 26 / 0.04), 0 10px 28px -12px rgb(62 15 26 / 0.14);
+  --shadow-overlay: 0 8px 24px rgb(42 31 26 / 0.08), 0 28px 64px -12px rgb(62 15 26 / 0.2);
+  --shadow-lift: 0 24px 48px -18px rgb(62 15 26 / 0.28);
+  --shadow-warm: 0 24px 48px -18px rgb(62 15 26 / 0.28);
+  --shadow-glass: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 16px 40px -16px rgb(26 20 17 / 0.55);
 
   --container-site: 1280px;
 

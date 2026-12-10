@@ -18,10 +18,15 @@ import { COMPANY, SITE_URL } from "@/lib/company";
 import { organizationSchema, websiteSchema } from "@/lib/schema";
 import { en } from "@/i18n/dictionaries/en";
 
-/** Headings: Fraunces (variable serif), plus italic for the one highlighted word per title. Self-hosted by next/font. */
+/**
+ * Headings: Fraunces (variable serif), plus italic for the one highlighted word per title. Self-hosted by next/font.
+ * The optical-size (opsz) axis is loaded, so display sizes get the high-contrast cut automatically (+65KB of font).
+ * The SOFT axis was measured at a further +118KB and left out for performance.
+ */
 const fraunces = Fraunces({
   subsets: ["latin"],
   style: ["normal", "italic"],
+  axes: ["opsz"],
   display: "swap",
   variable: "--font-fraunces",
 });
@@ -67,7 +72,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#14213d",
+  themeColor: "#1a1411",
   width: "device-width",
   initialScale: 1,
 };
@@ -86,7 +91,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </a>
         {preview ? <PreviewBanner /> : null}
         <MotionProvider>
-          <SiteHeader nav={toNavEntries(site.nav.items)} buttons={toNavButtons(site.nav.buttons)} topBar={site.topBar} contact={contact} logo={site.settings.logoDark ?? site.settings.logo} />
+          <SiteHeader nav={toNavEntries(site.nav.items)} buttons={toNavButtons(site.nav.buttons)} topBar={site.topBar} contact={contact} logo={site.settings.logoDark ?? site.settings.logo} logoLight={site.settings.logo ?? null} />
           <main id="main">
             {children}
             {/* Website → Images (CRM): extra photos added to this page. */}
