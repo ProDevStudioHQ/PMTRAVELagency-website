@@ -846,7 +846,7 @@ body:has(.site-announcement) #main {
   position: absolute;
   inset: -4px;
   border-radius: 999px;
-  border: 2px solid var(--color-whatsapp);
+  border: 2px solid #25d366;
   opacity: 0;
   pointer-events: none;
 }

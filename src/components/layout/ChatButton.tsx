@@ -47,14 +47,14 @@ export function ChatButton({ email, whatsappHref }: { email: string; whatsappHre
           aria-label="Chat with our B2B team"
           className="fixed right-4 bottom-[9.5rem] z-50 flex max-h-[calc(100dvh-11rem)] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-ivory text-ink shadow-overlay sm:right-6 sm:bottom-[10.5rem]"
         >
-          <div className="flex items-start justify-between gap-3 border-b border-gold/30 bg-burgundy-900 px-5 py-4 text-sand">
+          <div className="flex items-start justify-between gap-3 border-b border-white/10 bg-[#2563EB] px-5 py-4 text-white">
             <div className="min-w-0">
               <p className="font-medium">Chat with our B2B team</p>
-              <p className="notranslate truncate text-sm text-sand/75" translate="no">
+              <p className="notranslate truncate text-sm text-white/80" translate="no">
                 {email}
               </p>
             </div>
-            <button ref={closeRef} type="button" onClick={() => setOpen(false)} className="grid size-9 shrink-0 place-items-center rounded-full border border-sand/30">
+            <button ref={closeRef} type="button" onClick={() => setOpen(false)} className="grid size-9 shrink-0 place-items-center rounded-full border border-white/40">
               <X aria-hidden="true" size={18} />
               <span className="sr-only">Close chat</span>
             </button>
@@ -92,7 +92,7 @@ export function ChatButton({ email, whatsappHref }: { email: string; whatsappHre
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={() => setOpen((v) => !v)}
-        className="fixed right-4 bottom-[5.5rem] z-40 grid size-14 place-items-center rounded-full border border-gold/70 bg-ivory text-burgundy shadow-overlay transition-[transform,background-color,color] hover:scale-105 hover:bg-burgundy hover:text-white motion-reduce:transition-none sm:right-6 sm:bottom-[6.5rem]"
+        className="fixed right-4 bottom-[5.5rem] z-40 grid size-14 place-items-center rounded-full bg-[#2563EB] text-white shadow-[0_10px_25px_-5px_rgba(37,99,235,0.55)] transition-[transform,background-color] hover:scale-105 hover:bg-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D4ED8] motion-reduce:transition-none sm:right-6 sm:bottom-[6.5rem]"
       >
         {open ? <X aria-hidden="true" size={26} /> : <MessageCircle aria-hidden="true" size={26} />}
         <span className="sr-only">{open ? "Close chat" : "Chat with our B2B team"}</span>

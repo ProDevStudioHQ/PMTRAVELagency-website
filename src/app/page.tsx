@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck } from "lucide-react";
+import { ArrowRight, BadgeCheck, CheckCircle2, MapPin } from "lucide-react";
 import { cmsPageMetadata } from "@/lib/page-seo";
 import { PageHero } from "@/components/PageHero";
 import { ButtonLink } from "@/components/Button";
@@ -22,9 +22,8 @@ import { TestimonialSlider } from "@/components/home/TestimonialSlider";
 import { TrustStrip } from "@/components/home/TrustStrip";
 import { FaqAccordion } from "@/components/home/FaqAccordion";
 import { SiteImage } from "@/components/SiteImage";
-import { CornerOrnament, Eyebrow, StarDivider } from "@/components/motifs";
+import { Eyebrow, StarDivider } from "@/components/motifs";
 import { highlight } from "@/components/moroccan";
-import { PARTNER_LOGOS, TESTIMONIALS } from "@/content/home";
 
 export const generateMetadata = cmsPageMetadata({
   title: "Morocco DMC for Travel Agencies & Tour Operators | PM Travel Agency",
@@ -131,21 +130,21 @@ export default async function HomePage() {
       {/* Trust strip: licence, insurance, office, languages ([ADD REAL DATA] where not yet supplied). */}
       <TrustStrip />
 
-      {/* 2. Built for the travel trade: bento grid, the first audience as a photo feature tile. */}
+      {/* About PM Travel Agency: who we are, in a few lines, next to a photograph. */}
+      <AboutIntro />
+
+      {/* 2. Built for the travel trade: one uniform grid, three cards a row. */}
       {who.hidden ? null : (
         <Section tone="sand" aria-labelledby="who">
-          <SectionHeading id="who" eyebrow={who.eyebrow ?? undefined} title={who.title ?? ""}>
+          <SectionHeading id="who" eyebrow={who.eyebrow ?? undefined} title={who.title ?? ""} align="center">
             {who.intro}
           </SectionHeading>
-          <ul className="bento mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-            {who.cards.map((c, i) => {
-              const feature = i === 0 && bentoFits(who.cards.length);
-              return (
-                <Reveal as="li" key={`${c.title}-${i}`} delay={(i % 3) * 0.08} className={feature ? "bento-feature sm:col-span-2 lg:col-span-2" : ""}>
-                  {feature ? <FeatureTile card={c} /> : <AudienceTile card={c} />}
-                </Reveal>
-              );
-            })}
+          <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {who.cards.map((c, i) => (
+              <Reveal as="li" key={`${c.title}-${i}`} delay={(i % 3) * 0.08} className="h-full">
+                <AudienceTile card={c} />
+              </Reveal>
+            ))}
           </ul>
         </Section>
       )}
@@ -164,8 +163,8 @@ export default async function HomePage() {
           <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {benefits.cards.map((c, i) => (
               <Reveal as="li" key={`${c.title}-${i}`} delay={(i % 4) * 0.08} className="h-full">
-                <div className="glass card-lift h-full rounded-card p-7">
-                  <span className="grid size-12 place-items-center rounded-full border border-gold/50 text-gold">
+                <div className="h-full rounded-2xl border border-white/10 bg-white/[0.04] p-7 transition-colors duration-300 hover:border-gold/50 hover:bg-white/[0.07]">
+                  <span className="grid size-12 place-items-center rounded-xl bg-gold/15 text-gold">
                     <Icon name={iconOf(c, "shield-check")} />
                   </span>
                   <h3 className="mt-6 font-display text-[1.35rem] leading-snug font-semibold text-sand">{c.title}</h3>
@@ -177,38 +176,24 @@ export default async function HomePage() {
         </Section>
       )}
 
-      {/* 4. DMC services: bento. The burgundy lead tile carries the heading; each service opens its anchor on the DMC services page. */}
+      {/* 4. DMC services: heading, then one card per service, four a row; each opens its anchor on the DMC services page. */}
       {services.hidden ? null : (
         <Section tone="white" aria-labelledby="services">
-          <ul className="bento grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            <li className="bento-feature col-span-2">
-              <div className="on-dark surface-deep relative flex h-full min-h-72 flex-col justify-between overflow-hidden rounded-[var(--radius-card-lg)] bg-burgundy p-8 text-sand shadow-raised sm:p-10">
-                <CornerOrnament corner="tr" />
-                <CornerOrnament corner="bl" />
-                <div>
-                  {services.eyebrow ? <Eyebrow onDark>{services.eyebrow}</Eyebrow> : null}
-                  <h2 id="services" className="t-h2 mt-5 max-w-[16ch] text-sand">
-                    {highlight(services.title ?? "")}
-                  </h2>
-                </div>
-                <Link href="/b2b/dmc-services" className="group mt-8 inline-flex min-h-11 w-fit items-center gap-2 font-medium text-gold-300 hover:text-white">
-                  Work With Our DMC <ArrowRight aria-hidden="true" size={18} className="arrow-slide" />
-                </Link>
-              </div>
-            </li>
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <SectionHeading id="services" eyebrow={services.eyebrow ?? undefined} title={services.title ?? ""} />
+            <ButtonLink href="/b2b/dmc-services" variant="secondary" arrow className="shrink-0">
+              Work With Our DMC
+            </ButtonLink>
+          </div>
+          <ul className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {services.cards.map((c, i) => (
               <Reveal as="li" key={`${c.title}-${i}`} delay={(i % 4) * 0.06} className="h-full">
-                <Link
-                  href={c.href ?? RFQ_HREF}
-                  className="card-lift group flex h-full min-h-36 flex-col justify-between gap-5 rounded-card border border-line bg-sand p-5 sm:p-6"
-                >
-                  <span className="grid size-12 shrink-0 place-items-center rounded-full border border-gold/60 text-burgundy transition-colors duration-300 group-hover:border-burgundy group-hover:bg-burgundy group-hover:text-white">
+                <Link href={c.href ?? RFQ_HREF} className={`group ${CARD} flex h-full items-center gap-4 p-5`}>
+                  <span className={ICON_TILE}>
                     <Icon name={iconOf(c, "clipboard-check")} />
                   </span>
-                  <span className="flex items-end justify-between gap-3">
-                    <span className="font-medium leading-snug text-ink">{c.title}</span>
-                    <ArrowRight aria-hidden="true" size={16} className="arrow-slide mb-1 hidden shrink-0 text-gold-700 sm:block" />
-                  </span>
+                  <span className="flex-1 font-medium leading-snug text-ink">{c.title}</span>
+                  <ArrowRight aria-hidden="true" size={18} className="shrink-0 text-muted transition-transform duration-300 group-hover:translate-x-1 group-hover:text-burgundy" />
                 </Link>
               </Reveal>
             ))}
@@ -233,34 +218,24 @@ export default async function HomePage() {
       {/* Sample programmes: one card per experience, arch photos and filter chips (src/content/sample-programmes.ts) */}
       {programmes.hidden ? null : <SampleProgrammes eyebrow={programmes.eyebrow} title={programmes.title} />}
 
-      {/* 6. Proof: testimonials and partner logos. Logos and quotes show only once real ones are added in the CRM. */}
-      <Section tone="white" aria-labelledby="proof">
-        <SectionHeading id="proof" eyebrow={proof.eyebrow ?? "Proof"} title={proof.title ?? "Trusted by travel professionals"} align="center">
-          {proof.intro}
-        </SectionHeading>
+      {/* 6. Proof: shown only once real testimonials or partner logos are added in the CRM (Website → Page sections). */}
+      {testimonials.length || logoCards.length ? (
+        <Section tone="white" aria-labelledby="proof">
+          <SectionHeading id="proof" eyebrow={proof.eyebrow ?? "Proof"} title={proof.title ?? "Trusted by travel professionals"} align="center">
+            {proof.intro}
+          </SectionHeading>
 
-        {/* Testimonials: the CRM's (Website → Page sections → Proof), else the marked placeholders in src/content/home.ts. */}
-        <div className="mt-12">
-          <TestimonialSlider
-            slides={
-              testimonials.length
-                ? testimonials.map((c) => ({ quote: c.title, author: c.body }))
-                : TESTIMONIALS.map((t) => ({
-                    // TODO(business): replace with real, approved partner quotes.
-                    quote: t.placeholder ? "[ADD REAL DATA] Partner testimonial" : t.quote,
-                    author: t.placeholder ? `[ADD REAL DATA] Name, role · ${t.companyType}` : `${t.name}, ${t.role}`,
-                    placeholder: t.placeholder,
-                  }))
-            }
-          />
-        </div>
+          {testimonials.length ? (
+            <div className="mt-12">
+              <TestimonialSlider slides={testimonials.map((c) => ({ quote: c.title, author: c.body }))} />
+            </div>
+          ) : null}
 
-        {/* Partner logos: the CRM's (Website → Page sections → Logos), else grey placeholders. */}
-        <ul className="mt-14 grid grid-cols-2 items-center gap-4 sm:grid-cols-3 lg:grid-cols-6" aria-label="Partners">
-          {logoCards.length
-            ? logoCards.map((c, i) => (
+          {logoCards.length ? (
+            <ul className="mt-14 grid grid-cols-2 items-center gap-4 sm:grid-cols-3 lg:grid-cols-6" aria-label="Partners">
+              {logoCards.map((c, i) => (
                 <Reveal as="li" key={`${c.title}-${i}`} delay={(i % 6) * 0.05}>
-                  <div className="relative grid h-20 place-items-center rounded-[var(--radius-card-sm)] border border-line bg-sand px-5 grayscale transition hover:border-gold hover:grayscale-0">
+                  <div className="relative grid h-20 place-items-center rounded-2xl border border-line bg-white px-5 grayscale transition hover:grayscale-0">
                     {c.image ? (
                       <div className="relative h-10 w-full">
                         <CmsImage image={{ ...c.image, alt: c.image.alt || c.title }} fill sizes="160px" className="object-contain" />
@@ -270,29 +245,18 @@ export default async function HomePage() {
                     )}
                   </div>
                 </Reveal>
-              ))
-            : PARTNER_LOGOS.map((l, i) => (
-                // TODO(business): replace with real partner logos once each partner approves.
-                <Reveal as="li" key={l.name} delay={(i % 6) * 0.05}>
-                  <div className="grid h-20 place-items-center rounded-[var(--radius-card-sm)] border border-dashed border-ink/15 bg-sand-2 px-5">
-                    <span className="text-xs font-medium tracking-wide text-muted uppercase">{l.name}</span>
-                  </div>
-                </Reveal>
               ))}
-        </ul>
+            </ul>
+          ) : null}
 
-        {CREDENTIALS.licenceNumber ? (
-          <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <li className="flex items-center gap-4 rounded-card border border-gold/50 bg-sand p-6">
-              <BadgeCheck aria-hidden="true" size={28} strokeWidth={1.5} className="shrink-0 text-gold-700" />
-              <div>
-                <p className="text-xs tracking-wide text-muted uppercase">Licensed travel agency</p>
-                <p className="font-display text-lg font-semibold text-ink">Licence no. {CREDENTIALS.licenceNumber}</p>
-              </div>
-            </li>
-          </ul>
-        ) : null}
-      </Section>
+          {CREDENTIALS.licenceNumber ? (
+            <p className="mt-12 flex items-center justify-center gap-2 text-sm text-muted">
+              <BadgeCheck aria-hidden="true" size={18} className="text-burgundy" />
+              Licensed travel agency · Licence no. {CREDENTIALS.licenceNumber}
+            </p>
+          ) : null}
+        </Section>
+      ) : null}
 
       {/* 7. Trade FAQ: accordion on sand. The one closing call to action is the footer's CTA band, right after it. */}
       {faqs.length ? (
@@ -304,7 +268,7 @@ export default async function HomePage() {
                 {highlight(faq.title ?? "Questions from the trade")}
               </h2>
               {faq.intro ? <p className="mt-6 max-w-md text-lg leading-[1.65] text-muted">{faq.intro}</p> : null}
-              <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="group mt-8 inline-flex min-h-11 items-center gap-2 font-medium text-burgundy">
+              <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="group mt-8 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#25D366] px-5 font-medium text-white shadow-sm transition-colors hover:bg-[#1EBE5A]">
                 <WhatsappIcon size={18} />
                 WhatsApp
                 <ArrowRight aria-hidden="true" size={16} className="arrow-slide" />
@@ -327,28 +291,31 @@ export default async function HomePage() {
   );
 }
 
-/** The feature tile fills a 2x2 slot in a 3-column grid only when the cards then tile with no gaps. */
-const bentoFits = (count: number) => count >= 3 && count % 3 === 0;
+/** Shared look for the home page's light cards: white, rounded, hairline border, soft shadow that deepens on hover. */
+const CARD =
+  "rounded-2xl border border-line bg-white shadow-[0_1px_3px_rgba(40,20,20,0.06)] transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-burgundy/25 hover:shadow-[0_18px_40px_-18px_rgba(80,20,35,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+const ICON_TILE =
+  "grid size-12 shrink-0 place-items-center rounded-xl bg-burgundy/8 text-burgundy transition-colors duration-300 group-hover:bg-burgundy group-hover:text-white";
 
-/** "Who we work with": one audience card (icon in a gold ring, title, line, link). */
+/** "Who we work with": one audience card (icon tile, title, line, link). */
 function AudienceTile({ card: c }: { card: ResolvedCard }) {
   const inner = (
     <>
-      <span className="grid size-12 place-items-center rounded-full border border-gold/60 text-burgundy transition-colors duration-300 group-hover:border-burgundy group-hover:bg-burgundy group-hover:text-white">
+      <span className={ICON_TILE}>
         <Icon name={iconOf(c, "users")} />
       </span>
-      <h3 className="mt-6 font-display text-[1.375rem] leading-snug font-semibold text-ink">{c.title}</h3>
-      {c.body ? <p className="mt-2 text-[1rem] leading-[1.65] text-muted">{c.body}</p> : null}
+      <h3 className="mt-5 font-display text-[1.375rem] leading-snug font-semibold text-ink">{c.title}</h3>
+      {c.body ? <p className="mt-2 text-[0.975rem] leading-[1.65] text-muted">{c.body}</p> : null}
       {c.href ? (
-        <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-medium text-burgundy">
-          Learn more <ArrowRight aria-hidden="true" size={16} className="arrow-slide" />
+        <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-burgundy">
+          Learn more <ArrowRight aria-hidden="true" size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
         </span>
       ) : null}
     </>
   );
-  const cls = "flex h-full flex-col rounded-card border border-line bg-ivory p-7 shadow-raised";
+  const cls = `${CARD} flex h-full flex-col p-7`;
   return c.href ? (
-    <Link href={c.href} className={`card-lift group ${cls}`}>
+    <Link href={c.href} className={`group ${cls}`}>
       {inner}
     </Link>
   ) : (
@@ -356,33 +323,66 @@ function AudienceTile({ card: c }: { card: ResolvedCard }) {
   );
 }
 
-/** The bento feature: the first audience over a photograph, with gold corner ornaments. */
-function FeatureTile({ card: c }: { card: ResolvedCard }) {
-  const inner = (
-    <>
-      <div className="absolute inset-0 -z-10">
-        <SiteImage imageKey="d6-dmc-riad-patio" fill sizes="(min-width: 1024px) 840px, 100vw" className="card-img object-cover" />
-        <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-navy via-navy/55 to-navy/5" />
+/** What PM Travel Agency does, in four plain points (the same principles as the About page). */
+const ABOUT_POINTS = [
+  "Trade only: we work for agencies, operators and planners, never direct to travellers",
+  "Operations run from our own office in Marrakech",
+  "White-label by default: the client relationship stays yours",
+  "Clear inclusions and written confirmations on every file",
+];
+
+/** About PM Travel Agency: photograph on one side, a short description and four points on the other. */
+function AboutIntro() {
+  return (
+    <Section tone="white" aria-labelledby="about-intro">
+      <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+        <Reveal className="relative">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-3xl lg:aspect-[5/6] shadow-[0_30px_60px_-30px_rgba(60,15,26,0.5)]">
+            <SiteImage imageKey="d6-dmc-riad-patio" fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
+          </div>
+          <div className="absolute -bottom-6 left-6 flex items-center gap-3 rounded-2xl border border-line bg-white px-5 py-4 shadow-[0_18px_40px_-18px_rgba(60,15,26,0.45)] sm:left-8">
+            <span className="grid size-10 place-items-center rounded-xl bg-burgundy text-white">
+              <MapPin aria-hidden="true" size={20} />
+            </span>
+            <div>
+              <p className="text-[0.6875rem] font-semibold tracking-[0.14em] text-muted uppercase">Based in</p>
+              <p className="font-medium text-ink">
+                {COMPANY.address.city}, {COMPANY.address.country}
+              </p>
+            </div>
+          </div>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <Eyebrow>About {COMPANY.name}</Eyebrow>
+          <h2 id="about-intro" className="t-h2 mt-5 text-ink">
+            {highlight("Your local team in Morocco", "team")}
+          </h2>
+          <p className="mt-6 text-lg leading-[1.7] text-muted">
+            {COMPANY.name}, by {COMPANY.parent}, is a destination management company (DMC) based in Marrakech. We design, contract and
+            operate Morocco programmes for travel agencies, tour operators, travel advisors and MICE planners.
+          </p>
+          <p className="mt-4 leading-[1.7] text-muted">
+            From a couple on a private tour to groups and incentives, one team handles hotels, transfers, guides, excursions and events, at net
+            rates and under your brand, with support from arrival to departure.
+          </p>
+          <ul className="mt-8 grid gap-3">
+            {ABOUT_POINTS.map((p) => (
+              <li key={p} className="flex items-start gap-3 text-ink">
+                <CheckCircle2 aria-hidden="true" size={20} className="mt-0.5 shrink-0 text-burgundy" />
+                <span>{p}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-10 flex flex-wrap gap-3">
+            <ButtonLink href="/about" arrow>
+              About us
+            </ButtonLink>
+            <ButtonLink href={RFQ_HREF} variant="secondary">
+              {en.cta.brief}
+            </ButtonLink>
+          </div>
+        </Reveal>
       </div>
-      <CornerOrnament corner="tl" className="z-[3]" />
-      <span className="grid size-12 place-items-center rounded-full border border-gold/60 text-gold backdrop-blur-sm">
-        <Icon name={iconOf(c, "users")} />
-      </span>
-      <h3 className="mt-6 font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-tight font-medium text-sand">{c.title}</h3>
-      {c.body ? <p className="mt-3 max-w-md text-[1.0625rem] leading-[1.65] text-sand/85">{c.body}</p> : null}
-      {c.href ? (
-        <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-gold-300">
-          Learn more <ArrowRight aria-hidden="true" size={16} className="arrow-slide" />
-        </span>
-      ) : null}
-    </>
-  );
-  const cls = "on-dark relative isolate flex h-full min-h-96 flex-col justify-end overflow-hidden rounded-[var(--radius-card-lg)] bg-navy p-8 text-sand shadow-raised sm:p-10";
-  return c.href ? (
-    <Link href={c.href} className={`card-lift group ${cls}`}>
-      {inner}
-    </Link>
-  ) : (
-    <div className={cls}>{inner}</div>
+    </Section>
   );
 }

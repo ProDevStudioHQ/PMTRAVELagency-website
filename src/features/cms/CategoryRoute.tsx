@@ -6,6 +6,7 @@ import { PageHero } from "@/components/PageHero";
 import { LeisurePage } from "@/components/templates/LeisurePage";
 import { CmsImage } from "@/features/cms/CmsImage";
 import { ProgrammesSection } from "@/features/cms/ProgrammesSection";
+import { TradeOnlyNote, type TradeExample } from "@/components/templates/TradeOnlyNote";
 import { pageHref } from "@/features/cms/Pagination";
 import { Unavailable } from "@/features/cms/Unavailable";
 import { PAGE_SIZE, SECTIONS, localCategory, type SectionKey } from "@/features/cms/sections";
@@ -15,6 +16,15 @@ import { pageMetadata } from "@/lib/metadata";
 import { RFQ_HREF } from "@/lib/company";
 import { en } from "@/i18n/dictionaries/en";
 import type { Category, Paginated, ProgrammeSummary } from "@/types/cms";
+
+/** Category pages that show the "B2B only" note instead of a programme grid, with their example requests. */
+const TRADE_ONLY: Record<string, TradeExample[]> = {
+  "experiences/luxury": [
+    { who: "A travel agency", request: "a honeymoon in a palace hotel in Marrakech with a private dinner and a night in an Agafay luxury camp" },
+    { who: "A tour operator", request: "a premium extension for its Morocco circuit: riad stays in Fès and a private-guided day in the medina" },
+    { who: "A MICE planner", request: "an incentive for a top-performers group with a private villa evening and exclusive venue hire" },
+  ],
+};
 
 function paginate(items: ProgrammeSummary[], page: number): Paginated<ProgrammeSummary> {
   const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
@@ -87,6 +97,13 @@ export async function CategoryRoute({ sectionKey, slug, page }: { sectionKey: Se
       }
     />
   );
+
+  // Luxury: no programme grid; a note that we work with the travel trade only, with example requests.
+  const tradeNote = TRADE_ONLY[`${sectionKey}/${slug}`];
+  if (local && page === 1 && tradeNote) {
+    const heroMedia = category?.cover ? <CmsImage image={category.cover} fill priority sizes="100vw" className="object-cover" /> : undefined;
+    return <LeisurePage product={local} cmsProgrammes={<TradeOnlyNote name={local.name} examples={tradeNote} />} heroMedia={heroMedia} />;
+  }
 
   // Page 1 of a hand-written category: the full written page with the CRM grid inside it.
   // A cover set in the CRM replaces the built-in photograph.

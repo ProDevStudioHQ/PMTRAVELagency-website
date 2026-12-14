@@ -8,6 +8,19 @@ import { ProgrammeFilter } from "@/components/home/ProgrammeFilter";
 import { Reveal } from "@/components/motion/Reveal";
 import { SAMPLE_PROGRAMMES, type SampleProgramme } from "@/content/sample-programmes";
 import { RFQ_HREF } from "@/lib/company";
+import { ProgrammeCard as CrmProgrammeCard } from "@/features/cms/ProgrammeCard";
+import { getTours } from "@/lib/cms";
+import type { ProgrammeSummary } from "@/types/cms";
+
+/** How many programmes the home page shows. */
+const HOME_COUNT = 6;
+
+/** Up to six published CRM programmes, featured first, then most recently updated. */
+function pickHomeProgrammes(tours: ProgrammeSummary[]): ProgrammeSummary[] {
+  return [...tours]
+    .sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured) || String(b.updatedAt ?? "").localeCompare(String(a.updatedAt ?? "")))
+    .slice(0, HOME_COUNT);
+}
 
 const nights = (n: number) => `${n} night${n === 1 ? "" : "s"}`;
 
@@ -63,31 +76,55 @@ function ProgrammeCard({ p }: { p: SampleProgramme }) {
   );
 }
 
-/** Home: one sample programme card per experience (data: src/content/sample-programmes.ts), with filter chips. */
-export function SampleProgrammes({ eyebrow, title }: { eyebrow?: string | null; title?: string | null }) {
+/**
+ * Home: "Ready-to-sell programmes". Shows up to six of the agency's own
+ * published CRM programmes (featured first), with filter chips by category and
+ * a link to every programme. Only when the CRM has none, or cannot be reached,
+ * does it fall back to the sample cards in src/content/sample-programmes.ts.
+ */
+export async function SampleProgrammes({ eyebrow, title }: { eyebrow?: string | null; title?: string | null }) {
+  const tours = await getTours();
+  const mine = tours?.length ? pickHomeProgrammes(tours) : [];
+
   return (
     <Section tone="sand" aria-labelledby="programmes">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <SectionHeading id="programmes" eyebrow={eyebrow ?? "Sample programmes"} title={title ?? "Ready-to-sell programmes by experience"}>
           Starting points your clients will love. Each one is adapted to your dates, group and budget, and costed at net rates.
         </SectionHeading>
-        <Link href="/experiences" className="group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-burgundy">
-          All experiences <ArrowRight aria-hidden="true" size={16} className="arrow-slide" />
+        <Link href={mine.length ? "/tours" : "/experiences"} className="group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-burgundy">
+          {mine.length ? "All programmes" : "All experiences"} <ArrowRight aria-hidden="true" size={16} className="arrow-slide" />
         </Link>
       </div>
 
-      <ProgrammeFilter
-        categories={SAMPLE_PROGRAMMES.map((p) => ({ slug: p.slug, name: p.name }))}
-        items={SAMPLE_PROGRAMMES.map((p, i) => ({
-          key: p.slug,
-          category: p.slug,
-          node: (
-            <Reveal className="h-full" delay={(i % 3) * 0.08}>
-              <ProgrammeCard p={p} />
-            </Reveal>
-          ),
-        }))}
-      />
+      {mine.length ? (
+        <ProgrammeFilter
+          allLabel="All programmes"
+          categories={[...new Map(mine.map((p) => [p.category.slug, p.category.name])).entries()].map(([slug, name]) => ({ slug, name }))}
+          items={mine.map((p, i) => ({
+            key: `${p.section}:${p.slug}`,
+            category: p.category.slug,
+            node: (
+              <Reveal className="h-full" delay={(i % 3) * 0.08}>
+                <CrmProgrammeCard programme={p} sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" />
+              </Reveal>
+            ),
+          }))}
+        />
+      ) : (
+        <ProgrammeFilter
+          categories={SAMPLE_PROGRAMMES.map((p) => ({ slug: p.slug, name: p.name }))}
+          items={SAMPLE_PROGRAMMES.map((p, i) => ({
+            key: p.slug,
+            category: p.slug,
+            node: (
+              <Reveal className="h-full" delay={(i % 3) * 0.08}>
+                <ProgrammeCard p={p} />
+              </Reveal>
+            ),
+          }))}
+        />
+      )}
     </Section>
   );
 }

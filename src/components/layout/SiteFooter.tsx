@@ -90,14 +90,17 @@ function copyrightLine(text: string, year: number) {
   return /\b(19|20)\d{2}\b/.test(clean) ? clean.replace(/\b(19|20)\d{2}\b/, String(year)) : `© ${year} ${clean}`;
 }
 
-/** One line in the footer's contact column. */
-function ContactLine({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+/** Link columns share the space beside the brand block evenly. */
+const linkGridCols = (n: number) => (n >= 4 ? "lg:grid-cols-4" : n === 3 ? "lg:grid-cols-3" : n === 2 ? "lg:grid-cols-2" : "lg:grid-cols-1");
+
+/** One contact card: icon tile, small label, then the details. */
+function ContactCard({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
-    <li className="flex gap-3">
-      <span className="mt-0.5 shrink-0 text-gold">{icon}</span>
-      <div className="min-w-0 text-[0.9375rem] text-sand/85">
-        <span className="sr-only">{label}: </span>
-        {children}
+    <li className="flex h-full gap-4 rounded-2xl border border-sand/10 bg-white/[0.04] p-5 transition-colors duration-300 hover:border-gold/40 hover:bg-white/[0.07]">
+      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-gold/15 text-gold">{icon}</span>
+      <div className="min-w-0 text-[0.9375rem] leading-relaxed text-sand/85">
+        <h3 className="font-sans text-xs font-semibold tracking-[0.16em] text-gold uppercase">{title}</h3>
+        <div className="mt-2 space-y-1">{children}</div>
       </div>
     </li>
   );
@@ -114,10 +117,8 @@ export function SiteFooter({ site }: { site: SitePayload }) {
   const iconProps = { "aria-hidden": true, size: 18, strokeWidth: 1.5 } as const;
   const year = new Date().getFullYear();
 
-  // Main row: the B2B and Company columns. Any other CRM column (Experiences, Tours…) goes to the Explore row.
-  const picked = footer.columns.filter((c) => /b2b|dmc|service|trade|company|about/i.test(c.title)).slice(0, 2);
-  const mainCols = picked.length ? picked : footer.columns.slice(0, 2);
-  const exploreCols = footer.columns.filter((c) => !mainCols.includes(c));
+  // Every CRM link column next to the brand block, four a row (a fifth wraps below).
+  const columns = footer.columns;
 
   return (
     <footer className="site-footer on-dark surface-deep zellige-bg border-t border-gold/30 bg-burgundy-900 text-sand">
@@ -142,8 +143,75 @@ export function SiteFooter({ site }: { site: SitePayload }) {
         </Container>
       </div>
 
-      {/* Brand, B2B, Company, Contact */}
-      <Container className="grid gap-10 pt-14 pb-10 lg:grid-cols-12 lg:gap-8 lg:pt-16">
+      {/* Contact details: four separate cards (office, phone, email, hours). */}
+      {footer.showContactBlock ? (
+        <Container className="pt-14 lg:pt-16">
+          <h2 className="sr-only">Contact</h2>
+          <address className="notranslate not-italic" translate="no">
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.35fr_1fr]">
+              <ContactCard icon={<MapPin {...iconProps} />} title="Visit us">
+                <p>{settings.address}</p>
+                <a href={mapsHref} target="_blank" rel="noopener noreferrer" className={`inline-block text-sm font-medium text-gold ${linkClass}`}>
+                  Open in Google Maps
+                </a>
+              </ContactCard>
+              <ContactCard icon={<Phone {...iconProps} />} title="Call us">
+                {contact.mobileDisplay ? (
+                  <p>
+                    <a href={contact.mobileHref} className={`font-medium text-sand ${linkClass}`}>
+                      {contact.mobileDisplay}
+                    </a>
+                    <span className="block text-xs text-sand/55">Mobile / WhatsApp</span>
+                  </p>
+                ) : null}
+                {contact.landlineDisplay ? (
+                  <p>
+                    <a href={contact.landlineHref} className={`font-medium text-sand ${linkClass}`}>
+                      {contact.landlineDisplay}
+                    </a>
+                    <span className="block text-xs text-sand/55">Landline</span>
+                  </p>
+                ) : null}
+              </ContactCard>
+              <ContactCard icon={<Mail {...iconProps} />} title="Email us">
+                <p>
+                  <a href={mailHref(contact.emailB2b)} className={`font-medium text-sand [overflow-wrap:anywhere] ${linkClass}`}>
+                    {contact.emailB2b}
+                  </a>
+                  <span className="block text-xs text-sand/55">B2B &amp; partners</span>
+                </p>
+                <p>
+                  <a href={mailHref(contact.emailContact)} className={`text-sand/85 [overflow-wrap:anywhere] ${linkClass}`}>
+                    {contact.emailContact}
+                  </a>
+                  <span className="block text-xs text-sand/55">General enquiries</span>
+                </p>
+              </ContactCard>
+              <ContactCard icon={<Clock {...iconProps} />} title="Opening hours">
+                {settings.openingHours ? (
+                  <ul className="text-sm">
+                    {splitHours(settings.openingHours).map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                ) : null}
+                <a
+                  href={contact.whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 flex items-start gap-2 border-t border-sand/10 pt-3 text-sm font-medium text-[#4ade80] hover:text-[#86efac]"
+                >
+                  <span className="mt-0.5 shrink-0"><WhatsappIcon size={16} /></span>
+                  <span>{COMPANY.emergencyLine}</span>
+                </a>
+              </ContactCard>
+            </ul>
+          </address>
+        </Container>
+      ) : null}
+
+      {/* Brand and every link column */}
+      <Container className="grid gap-10 pt-14 pb-10 lg:grid-cols-12 lg:gap-8">
         <div className="lg:col-span-4">
           <Logo image={settings.logoDark ?? settings.logo} />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-sand/70">{footer.aboutText}</p>
@@ -155,7 +223,7 @@ export function SiteFooter({ site }: { site: SitePayload }) {
                     href={s.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="grid size-11 place-items-center rounded-full border border-gold/50 text-sand transition-[transform,background-color,color,border-color] duration-200 hover:-translate-y-0.5 hover:border-gold hover:bg-gold hover:text-burgundy-900 motion-reduce:transition-none"
+                    className="grid size-11 place-items-center rounded-xl border border-sand/15 bg-white/[0.04] text-sand transition-[transform,background-color,color,border-color] duration-200 hover:-translate-y-0.5 hover:border-gold hover:bg-gold hover:text-burgundy-900 motion-reduce:transition-none"
                   >
                     {SOCIAL[s.platform].icon}
                     <span className="sr-only">{SOCIAL[s.platform].name}</span>
@@ -168,81 +236,16 @@ export function SiteFooter({ site }: { site: SitePayload }) {
           {CREDENTIALS.licenceNumber ? <p className="mt-6 text-xs text-sand/70">Licence no.: {CREDENTIALS.licenceNumber}</p> : null}
         </div>
 
-        {mainCols.map((column) => (
-          <div key={column.id} className="lg:col-span-2">
-            <Column title={column.title} links={column.links} />
-          </div>
-        ))}
-
-        {footer.showContactBlock ? (
-          <div className="lg:col-span-4">
-            <h2 className={heading}>Contact</h2>
-            <address className="notranslate mt-5 not-italic" translate="no">
-              <ul className="space-y-4">
-                <ContactLine icon={<MapPin {...iconProps} />} label="Office">
-                  <p>{settings.address}</p>
-                  <a href={mapsHref} target="_blank" rel="noopener noreferrer" className={`mt-1 inline-block text-sm text-gold ${linkClass}`}>
-                    Open in Google Maps
-                  </a>
-                </ContactLine>
-                {contact.mobileDisplay ? (
-                  <ContactLine icon={<Phone {...iconProps} />} label="Mobile and WhatsApp">
-                    <a href={contact.mobileHref} className={linkClass}>
-                      {contact.mobileDisplay}
-                    </a>
-                    <span className="text-sand/55"> · mobile / WhatsApp</span>
-                  </ContactLine>
-                ) : null}
-                {contact.landlineDisplay ? (
-                  <ContactLine icon={<Phone {...iconProps} />} label="Landline">
-                    <a href={contact.landlineHref} className={linkClass}>
-                      {contact.landlineDisplay}
-                    </a>
-                    <span className="text-sand/55"> · landline</span>
-                  </ContactLine>
-                ) : null}
-                <ContactLine icon={<Mail {...iconProps} />} label="Email">
-                  <a href={mailHref(contact.emailB2b)} className={`block w-fit ${linkClass}`}>
-                    {contact.emailB2b}
-                  </a>
-                  <a href={mailHref(contact.emailContact)} className={`block w-fit text-sand/70 ${linkClass}`}>
-                    {contact.emailContact}
-                  </a>
-                </ContactLine>
-                {settings.openingHours ? (
-                  <ContactLine icon={<Clock {...iconProps} />} label="Opening hours">
-                    <ul className="text-sm">
-                      {splitHours(settings.openingHours).map((line) => (
-                        <li key={line}>{line}</li>
-                      ))}
-                    </ul>
-                  </ContactLine>
-                ) : null}
-                <ContactLine icon={<WhatsappIcon size={18} />} label="Emergencies">
-                  <a href={contact.whatsappHref} target="_blank" rel="noopener noreferrer" className={`font-medium text-sand ${linkClass}`}>
-                    {COMPANY.emergencyLine}
-                  </a>
-                </ContactLine>
-              </ul>
-            </address>
-          </div>
-        ) : null}
+        <div className={`grid gap-x-8 lg:col-span-8 lg:gap-y-10 ${linkGridCols(columns.length)}`}>
+          {columns.map((column) => (
+            <Column key={column.id} title={column.title} links={column.links} />
+          ))}
+        </div>
       </Container>
-
-      {/* Explore: the other CRM columns (Experiences, Tours…) */}
-      {exploreCols.length ? (
-        <Container className="pb-10">
-          <div className="grid gap-x-8 border-t border-sand/10 pt-2 lg:grid-cols-4 lg:pt-8">
-            {exploreCols.map((column) => (
-              <Column key={column.id} title={column.title} links={column.links} />
-            ))}
-          </div>
-        </Container>
-      ) : null}
 
       {footer.newsletter.enabled ? (
         <Container className="pb-12">
-          <div className="relative grid gap-6 rounded-card border border-gold/25 bg-white/[0.04] p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
+          <div className="relative grid gap-6 rounded-2xl border border-sand/10 bg-white/[0.04] p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-5">
               <h2 className="font-display text-2xl text-sand">Trade newsletter</h2>
               {footer.newsletter.text ? <p className="mt-2 text-sm text-sand/70">{footer.newsletter.text}</p> : null}
@@ -296,7 +299,7 @@ export function FloatingWhatsApp({ href }: { href: string }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="wa-fab wa-brand group fixed right-4 bottom-4 z-40 grid size-14 place-items-center rounded-full bg-burgundy text-white shadow-overlay ring-1 ring-gold/70 ring-offset-2 ring-offset-sand transition-[transform,background-color] hover:scale-105 hover:bg-burgundy-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700 motion-reduce:transition-none sm:right-6 sm:bottom-6"
+      className="wa-fab group fixed right-4 bottom-4 z-40 grid size-14 place-items-center rounded-full bg-[#25D366] text-white shadow-[0_10px_25px_-5px_rgba(37,211,102,0.55)] transition-[transform,background-color] hover:scale-105 hover:bg-[#1EBE5A] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#128C4A] motion-reduce:transition-none sm:right-6 sm:bottom-6"
     >
       <WhatsappIcon size={28} />
       {/* Tooltip on hover / keyboard focus (desktop); screen readers get the same words below. */}
